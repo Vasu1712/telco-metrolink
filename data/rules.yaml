@@ -1,0 +1,92 @@
+# MetroLink compliance rule set (v1)
+# 10 rules: 8 evaluated on a single device, 2 that need several devices (scope: network).
+# "check" explains the intent in plain words. How you implement each check is up to you.
+
+version: 1
+
+severity_weights:
+  critical: 10
+  high: 7
+  medium: 4
+  low: 1
+
+rules:
+  - id: SEC-001
+    name: Telnet must be disabled
+    severity: critical
+    scope: device
+    applies_to: [P, PE]
+    check: No Telnet server may be enabled on any VRF (Virtual Routing and Forwarding instance).
+    why: Telnet sends credentials in clear text. Management access must use SSH (Secure Shell) only.
+
+  - id: SEC-002
+    name: SSH version 2 must be enabled
+    severity: high
+    scope: device
+    applies_to: [P, PE]
+    check: An SSH server running version 2 must be configured.
+    why: Engineers need a secure way to log in.
+
+  - id: SEC-003
+    name: Central authentication (AAA via TACACS+) must be used
+    severity: high
+    scope: device
+    applies_to: [P, PE]
+    check: Login authentication must use a TACACS+ server group, with local accounts only as a fallback.
+    why: Central AAA (Authentication, Authorization and Accounting) gives per-person accountability and audit trails.
+
+  - id: OPS-001
+    name: NTP must be configured
+    severity: low
+    scope: device
+    applies_to: [P, PE]
+    check: At least one NTP (Network Time Protocol) server must be configured.
+    why: Without synchronised clocks, log timestamps can't be correlated during incidents or audits.
+
+  - id: OPS-002
+    name: Remote syslog must be configured
+    severity: medium
+    scope: device
+    applies_to: [P, PE]
+    check: At least one remote syslog server must be configured.
+    why: Logs must be kept off-box for incident investigation and regulatory retention.
+
+  - id: RTG-001
+    name: eBGP sessions must have a maximum-prefix limit
+    severity: critical
+    scope: device
+    applies_to: [PE]
+    check: Every eBGP (external BGP) neighbour, whose remote-as differs from the local AS (Autonomous System), must have maximum-prefix configured.
+    why: If a peer accidentally sends too many routes, the limit protects the router's memory and the network from route leaks.
+
+  - id: RTG-002
+    name: IS-IS must be authenticated
+    severity: high
+    scope: device
+    applies_to: [P, PE]
+    check: IS-IS (Intermediate System to Intermediate System) must have LSP authentication at process level and hello authentication on every non-passive interface.
+    why: Stops rogue or misconfigured devices from injecting routing information.
+
+  - id: RES-001
+    name: TI-LFA must be enabled on every core interface
+    severity: high
+    scope: device
+    applies_to: [P, PE]
+    check: Every non-passive IS-IS interface must have "fast-reroute per-prefix ti-lfa" enabled.
+    why: TI-LFA (Topology-Independent Loop-Free Alternate) gives about 50 ms protection when a link or node fails. Without it, traffic is lost until the whole network reconverges.
+
+  - id: NET-001
+    name: MTU must match at both ends of every link
+    severity: high
+    scope: network
+    applies_to: [P, PE]
+    check: For every link in topology.csv, the interface MTU (Maximum Transmission Unit) must be the same on both ends.
+    why: Mismatched MTUs can stop IS-IS adjacencies forming, or silently drop large (labelled) packets.
+
+  - id: NET-002
+    name: Segment routing prefix-SID indexes must be unique
+    severity: critical
+    scope: network
+    applies_to: [P, PE]
+    check: No two devices may advertise the same prefix-SID (Segment Identifier) index.
+    why: Duplicate SIDs make labelled traffic go to the wrong router, causing black holes or loops.

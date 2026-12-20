@@ -1,0 +1,81 @@
+!! IOS XR Configuration 7.11.2
+!! Last configuration change by netops
+hostname P4
+clock timezone IST Asia/Kolkata
+!
+logging 10.255.0.50 vrf default severity informational
+logging source-interface Loopback0
+!
+tacacs-server host 10.255.0.20 port 49
+ key 7 <REDACTED>
+!
+aaa group server tacacs+ TACACS
+ server 10.255.0.20
+!
+aaa authentication login default group TACACS local
+aaa authorization exec default group TACACS local
+!
+ssh server v2
+ssh server vrf default
+!
+snmp-server group NMS-GROUP v3 priv
+snmp-server user NMS-USER NMS-GROUP v3 auth sha <REDACTED> priv aes 128 <REDACTED>
+!
+interface Loopback0
+ ipv4 address 192.0.2.14 255.255.255.255
+!
+interface HundredGigE0/0/0/0
+ description to P2 HundredGigE0/0/0/1
+ mtu 9216
+ ipv4 address 10.0.0.9 255.255.255.254
+!
+interface HundredGigE0/0/0/1
+ description to P3 HundredGigE0/0/0/2
+ mtu 9216
+ ipv4 address 10.0.0.11 255.255.255.254
+!
+key chain ISIS-KEY
+ key 1
+  key-string password 7 <REDACTED>
+  cryptographic-algorithm HMAC-MD5
+!
+segment-routing
+ global-block 16000 23999
+!
+router isis CORE
+ is-type level-2-only
+ net 49.0001.1920.0000.2014.00
+ lsp-password keychain ISIS-KEY
+ address-family ipv4 unicast
+  metric-style wide
+  segment-routing mpls
+ !
+ interface Loopback0
+  passive
+  address-family ipv4 unicast
+   prefix-sid index 13
+ !
+ interface HundredGigE0/0/0/0
+  point-to-point
+  hello-password keychain ISIS-KEY
+  bfd minimum-interval 50
+  bfd multiplier 3
+  bfd fast-detect ipv4
+  address-family ipv4 unicast
+   fast-reroute per-prefix
+   fast-reroute per-prefix ti-lfa
+   metric 10
+ !
+ interface HundredGigE0/0/0/1
+  point-to-point
+  hello-password keychain ISIS-KEY
+  bfd minimum-interval 50
+  bfd multiplier 3
+  bfd fast-detect ipv4
+  address-family ipv4 unicast
+   fast-reroute per-prefix
+   fast-reroute per-prefix ti-lfa
+   metric 10
+ !
+!
+end

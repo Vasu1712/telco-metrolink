@@ -1,0 +1,8 @@
+# Read by podman build and docker-compose alike.
+.venv
+**/__pycache__
+**/*.pyc
+.git
+# Host builds: the image installs its own (Linux) dependencies and builds its own dist.
+frontend/node_modules
+frontend/dist

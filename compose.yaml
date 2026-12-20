@@ -1,0 +1,13 @@
+services:
+  metrolink-audit:
+    build:
+      context: .
+      dockerfile: Containerfile
+    ports:
+      - "8000:8000"
+    environment:
+      # The assistant asks Ollama running on this machine; host.docker.internal is the host as
+      # Podman and Docker Desktop containers see it. Override to use another server or model.
+      - OLLAMA_BASE_URL=${OLLAMA_BASE_URL:-http://host.docker.internal:11434}
+      - OLLAMA_MODEL=${OLLAMA_MODEL:-qwen2.5:7b}
+    restart: unless-stopped

@@ -1,0 +1,7 @@
+device,role,model,os,os_version,site,loopback
+PE1,PE,Cisco ASR 9903,IOS-XR,7.11.2,Bengaluru,192.0.2.1
+PE2,PE,Cisco ASR 9903,IOS-XR,7.11.2,Hyderabad,192.0.2.2
+P1,P,Cisco 8201,IOS-XR,7.11.2,Bengaluru,192.0.2.11
+P2,P,Cisco 8201,IOS-XR,7.11.2,Hyderabad,192.0.2.12
+P3,P,Cisco 8201,IOS-XR,7.11.2,Chennai,192.0.2.13
+P4,P,Cisco 8201,IOS-XR,7.11.2,Chennai,192.0.2.14

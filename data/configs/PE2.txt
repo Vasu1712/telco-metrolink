@@ -1,0 +1,128 @@
+!! IOS XR Configuration 7.11.2
+!! Last configuration change by netops
+hostname PE2
+clock timezone IST Asia/Kolkata
+!
+logging 10.255.0.50 vrf default severity informational
+logging source-interface Loopback0
+!
+ntp
+ server 10.255.0.10
+ server 10.255.0.11
+ source Loopback0
+!
+tacacs-server host 10.255.0.20 port 49
+ key 7 <REDACTED>
+!
+aaa group server tacacs+ TACACS
+ server 10.255.0.20
+!
+aaa authentication login default group TACACS local
+aaa authorization exec default group TACACS local
+!
+ssh server v2
+ssh server vrf default
+telnet vrf default ipv4 server max-servers 5
+!
+snmp-server group NMS-GROUP v3 priv
+snmp-server user NMS-USER NMS-GROUP v3 auth sha <REDACTED> priv aes 128 <REDACTED>
+!
+interface Loopback0
+ ipv4 address 192.0.2.2 255.255.255.255
+!
+interface HundredGigE0/0/0/0
+ description to P2 HundredGigE0/0/0/2
+ mtu 9216
+ ipv4 address 10.0.0.13 255.255.255.254
+!
+interface HundredGigE0/0/0/5
+ description UPSTREAM-B (AS64510) transit
+ mtu 1514
+ ipv4 address 100.64.1.0 255.255.255.254
+!
+key chain ISIS-KEY
+ key 1
+  key-string password 7 <REDACTED>
+  cryptographic-algorithm HMAC-MD5
+!
+segment-routing
+ global-block 16000 23999
+!
+router isis CORE
+ is-type level-2-only
+ net 49.0001.1920.0000.2002.00
+ lsp-password keychain ISIS-KEY
+ address-family ipv4 unicast
+  metric-style wide
+  segment-routing mpls
+ !
+ interface Loopback0
+  passive
+  address-family ipv4 unicast
+   prefix-sid index 2
+ !
+ interface HundredGigE0/0/0/0
+  point-to-point
+  hello-password keychain ISIS-KEY
+  bfd minimum-interval 50
+  bfd multiplier 3
+  bfd fast-detect ipv4
+  address-family ipv4 unicast
+   fast-reroute per-prefix
+   fast-reroute per-prefix ti-lfa
+   metric 10
+ !
+!
+prefix-set BOGONS
+  0.0.0.0/8 le 32,
+  10.0.0.0/8 le 32,
+  100.64.0.0/10 le 32,
+  127.0.0.0/8 le 32,
+  172.16.0.0/12 le 32,
+  192.168.0.0/16 le 32,
+  224.0.0.0/3 le 32
+end-set
+!
+prefix-set METROLINK-AGGREGATES
+  203.0.113.0/24
+end-set
+!
+route-policy UPSTREAM-B-IN
+  if destination in BOGONS then
+    drop
+  else
+    pass
+  endif
+end-policy
+!
+route-policy UPSTREAM-B-OUT
+  if destination in METROLINK-AGGREGATES then
+    pass
+  else
+    drop
+  endif
+end-policy
+!
+router bgp 65001
+ bgp router-id 192.0.2.2
+ address-family ipv4 unicast
+ !
+ neighbor 100.64.1.1
+  remote-as 64510
+  description UPSTREAM-B
+  address-family ipv4 unicast
+   route-policy UPSTREAM-B-IN in
+   route-policy UPSTREAM-B-OUT out
+   maximum-prefix 1100000 90
+  !
+ !
+ neighbor 192.0.2.1
+  remote-as 65001
+  description iBGP-PE1
+  update-source Loopback0
+  address-family ipv4 unicast
+   next-hop-self
+  !
+ !
+!
+end

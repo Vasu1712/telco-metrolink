@@ -1,0 +1,8 @@
+link_id,device_a,interface_a,device_b,interface_b,igp_metric,capacity_gbps
+L1,PE1,HundredGigE0/0/0/0,P1,HundredGigE0/0/0/0,10,100
+L2,PE1,HundredGigE0/0/0/1,P3,HundredGigE0/0/0/0,10,100
+L3,P1,HundredGigE0/0/0/1,P2,HundredGigE0/0/0/0,10,100
+L4,P1,HundredGigE0/0/0/2,P3,HundredGigE0/0/0/1,10,100
+L5,P2,HundredGigE0/0/0/1,P4,HundredGigE0/0/0/0,10,100
+L6,P3,HundredGigE0/0/0/2,P4,HundredGigE0/0/0/1,10,100
+L7,P2,HundredGigE0/0/0/2,PE2,HundredGigE0/0/0/0,10,100
